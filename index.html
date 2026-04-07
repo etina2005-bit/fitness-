@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fighter's Fuel">
+<title>Fighter's Fuel — Athlete</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;
+  --card:#12121a;
+  --card2:#1a1a26;
+  --border:#ffffff0f;
+  --text:#f0eeff;
+  --muted:#6b6880;
+  --cal:#f59e0b;
+  --pro:#ef4444;
+  --carb:#8b5cf6;
+  --fat:#10b981;
+  --fiber:#06b6d4;
+  --accent:#7c3aed;
+  --accentl:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;}
+body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;}
+
+/* TOP */
+.top{padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.top-logo{font-size:20px;font-weight:900;letter-spacing:-0.5px;background:linear-gradient(135deg,#f59e0b,#ef4444,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.top-date{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* SCROLL */
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 14px 90px;}
+
+/* BOTTOM NAV */
+.bnav{display:flex;background:var(--card);border-top:1px solid var(--border);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);}
+.bnav-b{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;}
+.bnav-b .ico{font-size:20px;line-height:1;transition:transform 0.2s;}
+.bnav-b.on{color:var(--accentl);}
+.bnav-b.on .ico{transform:scale(1.15);}
+
+/* PAGES */
+.pg{display:none;}
+.pg.on{display:block;animation:fadeup 0.25s ease;}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO CALORIE DISPLAY ── */
+.hero{
+  background:linear-gradient(145deg,#12121a,#1a1230);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:24px 20px 20px;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;
+  background:radial-gradient(circle,#7c3aed22,transparent 70%);
+  border-radius:50%;
+}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.hero-cal{font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1;color:var(--cal);}
+.hero-cal span{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0px;margin-left:4px;}
+.hero-sub{font-size:13px;color:var(--muted);margin-top:4px;font-weight:500;}
+.hero-sub strong{color:var(--text);}
+
+.deficit-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#7c3aed22;border:1px solid #7c3aed44;
+  border-radius:99px;padding:6px 14px;margin-top:12px;
+  font-size:13px;font-weight:700;color:var(--accentl);
+}
+.deficit-pill.over{background:#ef444422;border-color:#ef444444;color:#ef4444;}
+.deficit-pill.crush{background:#10b98122;border-color:#10b98144;color:#10b981;}
+
+/* ── MACRO ROW ── */
+.macro-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.m-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 8px 10px;text-align:center;position:relative;overflow:hidden;}
+.m-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.m-card.cal::after{background:var(--cal);}
+.m-card.pro::after{background:var(--pro);}
+.m-card.carb::after{background:var(--carb);}
+.m-card.fat::after{background:var(--fat);}
+.m-card.fib::after{background:var(--fiber);}
+.m-val{font-size:22px;font-weight:900;letter-spacing:-1px;line-height:1.1;}
+.m-left{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px;}
+.m-name{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-top:6px;}
+.m-bar-wrap{height:3px;background:#ffffff0a;border-radius:99px;margin-top:6px;overflow:hidden;}
+.m-bar-fill{height:100%;border-radius:99px;transition:width 0.6s cubic-bezier(.16,1,.3,1);}
+
+/* 5-macro row */
+.macro-row5{grid-template-columns:repeat(5,1fr);}
+@media(max-width:380px){.macro-row5{grid-template-columns:repeat(3,1fr);}.macro-row5 .m-card:nth-child(4){grid-column:1/2;}.macro-row5 .m-card:nth-child(5){grid-column:2/3;}}
+
+/* ── SECTION ── */
+.sec{margin-bottom:12px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-title{font-size:13px;font-weight:800;letter-spacing:-0.2px;color:var(--text);}
+.sec-btn{font-size:12px;font-weight:700;color:var(--accentl);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:8px;}
+.sec-btn:active{background:var(--card2);}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:12px;}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;}
+
+/* ── FOOD SEARCH ── */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+.f-inp{
+  width:100%;padding:13px 14px 13px 42px;
+  background:var(--card2);border:1.5px solid var(--border);border-radius:14px;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:15px;font-weight:500;
+  outline:none;-webkit-appearance:none;
+  transition:border-color 0.15s;
+}
+.f-inp:focus{border-color:var(--accentl);}
+.f-inp::placeholder{color:var(--muted);}
+.f-inp-plain{padding:13px 14px;}
+
+.autocomplete{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:100;
+  background:var(--card2);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;box-shadow:0 16px 40px #00000080;
+  max-height:260px;overflow-y:auto;
+}
+.ac-item{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:active,.ac-item:hover{background:#ffffff08;}
+.ac-name{font-size:14px;font-weight:600;}
+.ac-macros{font-size:11px;color:var(--muted);}
+
+/* ── FORM GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.grid5{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:6px;}
+@media(max-width:380px){.grid4{grid-template-columns:1fr 1fr;}.grid5{grid-template-columns:1fr 1fr;}}
+.f-label{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px;}
+.f-num{width:100%;padding:11px 10px;background:var(--card2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:15px;font-weight:700;outline:none;-webkit-appearance:none;text-align:center;transition:border-color 0.15s;}
+.f-num:focus{border-color:var(--accentl);}
+.f-num::placeholder{color:#ffffff20;}
+select.f-inp{padding:13px 12px;font-weight:600;}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:15px;border:none;border-radius:14px;font-family:'Inter',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:opacity 0.15s,transform 0.1s;letter-spacing:-0.2px;}
+.btn:active{transform:scale(0.98);}
+.btn-accent{background:linear-gradient(135deg,#7c3aed,#a855f7);color:white;}
+.btn-cal{background:linear-gradient(135deg,#d97706,#f59e0b);color:#000;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-sm{padding:10px 16px;font-size:13px;width:auto;border-radius:10px;}
+
+/* ── FOOD LOG ── */
+.food-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.food-item:last-child{border-bottom:none;}
+.food-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.food-info{flex:1;min-width:0;}
+.food-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.food-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.food-kcal{font-size:15px;font-weight:900;color:var(--cal);flex-shrink:0;}
+.food-del{background:none;border:none;color:#ffffff18;font-size:18px;cursor:pointer;padding:4px;flex-shrink:0;line-height:1;}
+.food-del:active{color:var(--pro);}
+.meal-dot-b{background:#f59e0b;} .meal-dot-l{background:#10b981;} .meal-dot-d{background:#8b5cf6;} .meal-dot-s{background:#ef4444;}
+
+/* ── TOTALS ── */
+.totals{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#ffffff06;border-radius:14px;padding:12px 10px;margin-top:10px;}
+.tot-item{text-align:center;}
+.tot-val{font-size:16px;font-weight:900;letter-spacing:-0.5px;}
+.tot-lab{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-top:1px;}
+
+/* ── WEIGHT BANNER ── */
+.wt-banner{background:linear-gradient(145deg,#12121a,#1a2030);border:1px solid var(--border);border-radius:24px;padding:20px;margin-bottom:12px;}
+.wt-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.wt-title{font-size:16px;font-weight:800;color:var(--text);}
+.wt-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.wt-big{font-size:36px;font-weight:900;letter-spacing:-2px;color:var(--accentl);line-height:1;}
+.wt-big-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-top:2px;text-align:right;}
+.prog-track{background:#ffffff0a;border-radius:99px;height:8px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#a855f7,#f59e0b);transition:width 0.8s cubic-bezier(.16,1,.3,1);}
+.prog-labs{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600;margin-top:6px;}
+
+/* ── WORKOUT ── */
+.workout-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card2);border-radius:12px;margin-bottom:8px;}
+.wo-ico{font-size:20px;width:36px;height:36px;background:#ffffff08;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wo-info{flex:1;}
+.wo-name{font-size:14px;font-weight:700;}
+.wo-meta{font-size:12px;color:var(--muted);margin-top:1px;}
+.wo-cal{font-size:15px;font-weight:900;color:#10b981;flex-shrink:0;}
+.wo-del{background:none;border:none;color:#ffffff18;font-size:16px;cursor:pointer;padding:4px;}
+.wo-del:active{color:var(--pro);}
+
+/* ── HISTORY ── */
+.hist-item{padding:14px;background:var(--card2);border-radius:14px;margin-bottom:8px;}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.hist-date{font-size:13px;font-weight:800;}
+.hist-score{font-size:20px;font-weight:900;}
+.hist-macros{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.hist-m{text-align:center;background:#ffffff06;border-radius:8px;padding:6px 4px;}
+.hist-mv{font-size:13px;font-weight:800;}
+.hist-ml{font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.diff-good{color:#10b981;}.diff-warn{color:#ef4444;}.diff-ok{color:#f59e0b;}
+
+/* ── STAT BOXES ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{background:var(--card2);border-radius:16px;padding:16px 14px;}
+.stat-num{font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.stat-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-top:4px;}
+.stat-sub{font-size:12px;font-weight:700;margin-top:3px;}
+
+/* ── LIBRARY ── */
+.lib-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--card2);border-radius:12px;margin-bottom:8px;cursor:pointer;}
+.lib-item:active{opacity:0.7;}
+.lib-name{flex:1;font-size:14px;font-weight:700;}
+.lib-macros{font-size:11px;color:var(--muted);text-align:right;}
+.lib-del{background:none;border:none;color:#ffffff18;font-size:16px;cursor:pointer;padding:4px;}
+.lib-del:active{color:var(--pro);}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-ico{font-size:40px;margin-bottom:10px;}
+
+/* ── PLAN CARD ── */
+.plan-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.plan-row:last-child{border-bottom:none;}
+.plan-lbl{font-size:13px;color:var(--muted);font-weight:500;}
+.plan-val{font-size:14px;font-weight:800;color:var(--accentl);}
+.macro-pill{border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.pill-lbl{font-size:13px;font-weight:700;}
+.pill-val{font-size:24px;font-weight:900;letter-spacing:-1px;}
+.pill-g{font-size:13px;font-weight:500;opacity:0.7;}
+
+/* ── CHART ── */
+.chart-box{border-radius:14px;overflow:hidden;background:#ffffff04;padding:8px 4px 4px;}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a26;border:1px solid var(--border);border-radius:12px;padding:10px 20px;font-size:13px;font-weight:700;color:var(--text);opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── WORKOUT CALC TAG ── */
+.wo-tag{display:inline-flex;align-items:center;gap:4px;background:#10b98120;border:1px solid #10b98140;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;color:#10b981;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-logo">Fighter's Fuel 🥊</div>
+  <div class="top-date" id="top-date"></div>
+</div>
+
+<div class="scr" id="scr">
+
+  <!-- ═══ TODAY ═══ -->
+  <div class="pg on" id="pg-today">
+
+    <!-- Hero Calories -->
+    <div class="hero">
+      <div class="hero-label">Calories Today</div>
+      <div class="hero-cal"><span id="h-eaten">0</span><span>eaten</span></div>
+      <div class="hero-sub">of <strong>1,800 kcal</strong> daily target · <span id="h-remain" style="color:var(--cal);font-weight:800;">1800 left</span></div>
+      <div id="deficit-pill" class="deficit-pill">🎯 0 kcal deficit today</div>
+    </div>
+
+    <!-- Macro cards -->
+    <div class="macro-row macro-row5" style="margin-bottom:12px;">
+      <div class="m-card pro">
+        <div class="m-val" style="color:var(--pro)" id="m-pro">0</div>
+        <div class="m-left" id="ml-pro">155g left</div>
+        <div class="m-name">Protein</div>
+        <div class="m-bar-wrap"><div class="m-bar-fill" id="mb-pro" style="background:var(--pro);width:0%;"></div></div>
+      </div>
+      <div class="m-card carb">
+        <div class="m-val" style="color:var(--carb)" id="m-carb">0</div>
+        <div class="m-left" id="ml-carb">165g left</div>
+        <div class="m-name">Carbs</div>
+        <div class="m-bar-wrap"><div class="m-bar-fill" id="mb-carb" style="background:var(--carb);width:0%;"></div></div>
+      </div>
+      <div class="m-card fat">
+        <div class="m-val" style="color:var(--fat)" id="m-fat">0</div>
+        <div class="m-left" id="ml-fat">55g left</div>
+        <div class="m-name">Fat</div>
+        <div class="m-bar-wrap"><div class="m-bar-fill" id="mb-fat" style="background:var(--fat);width:0%;"></div></div>
+      </div>
+      <div class="m-card fib">
+        <div class="m-val" style="color:var(--fiber)" id="m-fib">0</div>
+        <div class="m-left" id="ml-fib">25g left</div>
+        <div class="m-name">Fiber</div>
+        <div class="m-bar-wrap"><div class="m-bar-fill" id="mb-fib" style="background:var(--fiber);width:0%;"></div></div>
+      </div>
+      <div class="m-card" style="border-color:#f59e0b33;">
+        <div class="m-val" style="color:#f59e0b" id="m-wo-cal">0</div>
+        <div class="m-left" style="color:#f59e0b88;">burned</div>
+        <div class="m-name">Workout</div>
+        <div class="m-bar-wrap"><div class="m-bar-fill" id="mb-wo" style="background:#f59e0b;width:0%;"></div></div>
+      </div>
+    </div>
+
+    <!-- Add Food -->
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Add Food</div></div>
+      <div class="card">
+        <!-- Search with autocomplete -->
+        <div class="search-wrap" style="margin-bottom:10px;">
+          <span class="search-ico">🔍</span>
+          <input class="f-inp" id="fn" type="text" placeholder="Search food or type name…" autocomplete="off" oninput="onFoodSearch(this.value)" onblur="setTimeout(()=>closeAC(),200)">
+          <div class="autocomplete" id="ac" style="display:none;"></div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px;">
+          <div>
+            <div class="f-label" style="color:var(--muted)">Meal</div>
+            <select class="f-inp f-inp-plain" id="fm" style="padding:11px 12px;">
+              <option value="breakfast">🌅 Breakfast</option>
+              <option value="lunch">☀️ Lunch</option>
+              <option value="dinner">🌙 Dinner</option>
+              <option value="snack">🍎 Snack</option>
+            </select>
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--muted)">Amount</div>
+            <input class="f-num" id="famount" type="number" inputmode="decimal" placeholder="100g" value="100">
+          </div>
+        </div>
+        <div class="grid5" style="margin-bottom:12px;">
+          <div>
+            <div class="f-label" style="color:var(--cal)">Kcal</div>
+            <input class="f-num" id="fc" type="number" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--pro)">Prot</div>
+            <input class="f-num" id="fp" type="number" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--carb)">Carb</div>
+            <input class="f-num" id="fcarb" type="number" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--fat)">Fat</div>
+            <input class="f-num" id="ff" type="number" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--fiber)">Fiber</div>
+            <input class="f-num" id="ffib" type="number" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-accent" onclick="addFood()" style="flex:1;">Add to Log</button>
+          <button class="btn btn-ghost btn-sm" onclick="saveToLibrary()" title="Save to library">💾</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Food Log -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="sec-title">Today's Log</div>
+        <button class="sec-btn" onclick="saveDay()">Save Day ✓</button>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div id="food-empty" class="empty" style="padding:24px;"><div class="empty-ico">🍽️</div><div style="font-size:14px;font-weight:600;">Nothing logged yet</div></div>
+        <div id="food-list"></div>
+        <div id="totals-bar" class="totals" style="display:none;">
+          <div class="tot-item"><div class="tot-val" id="t-cal" style="color:var(--cal)">0</div><div class="tot-lab">kcal</div></div>
+          <div class="tot-item"><div class="tot-val" id="t-pro" style="color:var(--pro)">0</div><div class="tot-lab">prot</div></div>
+          <div class="tot-item"><div class="tot-val" id="t-carb" style="color:var(--carb)">0</div><div class="tot-lab">carb</div></div>
+          <div class="tot-item"><div class="tot-val" id="t-fat" style="color:var(--fat)">0</div><div class="tot-lab">fat</div></div>
+          <div class="tot-item"><div class="tot-val" id="t-fib" style="color:var(--fiber)">0</div><div class="tot-lab">fiber</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workout Log -->
+    <div class="sec">
+      <div class="sec-head"><div class="sec-title">Workouts 🔥</div></div>
+      <div class="card">
+        <div class="grid2" style="margin-bottom:8px;">
+          <div>
+            <div class="f-label" style="color:var(--muted)">Activity</div>
+            <select class="f-inp f-inp-plain" id="wo-type" style="padding:11px 12px;" onchange="updateMET()">
+              <option value="9.5">MMA / Mixed Martial Arts</option>
+              <option value="7.6">Martial Arts (moderate)</option>
+              <option value="5.3">Martial Arts (light)</option>
+              <option value="10.0">Sparring / Boxing</option>
+              <option value="6.0">Weight Training (heavy)</option>
+              <option value="3.5">Weight Training (light)</option>
+              <option value="8.0">HIIT</option>
+              <option value="7.0">Running (8km/h)</option>
+              <option value="4.5">Cycling (moderate)</option>
+              <option value="5.8">Jump Rope</option>
+              <option value="custom">Custom activity…</option>
+            </select>
+          </div>
+          <div>
+            <div class="f-label" style="color:var(--muted)">Duration (min)</div>
+            <input class="f-num" id="wo-min" type="number" inputmode="decimal" placeholder="60" value="60" oninput="calcWorkout()">
+          </div>
+        </div>
+        <div id="wo-custom-wrap" style="display:none;margin-bottom:8px;">
+          <div class="f-label" style="color:var(--muted)">Activity name</div>
+          <input class="f-inp f-inp-plain" id="wo-custom-name" placeholder="e.g. Yoga, Swimming…" style="margin-bottom:8px;">
+          <div class="f-label" style="color:var(--muted)">MET value (intensity)</div>
+          <input class="f-num" id="wo-custom-met" type="number" inputmode="decimal" placeholder="5.0" step="0.1" oninput="calcWorkout()">
+        </div>
+        <div id="wo-preview" style="background:#10b98112;border:1px solid #10b98130;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13px;color:var(--muted);">Estimated burn</div>
+          <div style="font-size:22px;font-weight:900;color:#10b981;" id="wo-est">— kcal</div>
+        </div>
+        <button class="btn btn-ghost" onclick="logWorkout()" style="border-color:#10b98140;color:#10b981;">Log Workout</button>
+      </div>
+      <div id="wo-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══ LIBRARY ═══ -->
+  <div class="pg" id="pg-library">
+    <div class="sec-head" style="margin-bottom:12px;"><div class="sec-title" style="font-size:18px;">Food Library 📚</div></div>
+    <div class="card" style="margin-bottom:12px;background:#7c3aed18;border-color:#7c3aed40;">
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">Tap any food to auto-fill the form. Your saved foods appear below the built-in library. Add a food by filling the form on Today and tapping 💾</div>
+    </div>
+    <div class="sec-head"><div class="sec-title">Built-in Foods</div></div>
+    <div id="builtin-list" style="margin-bottom:20px;"></div>
+    <div class="sec-head"><div class="sec-head"><div class="sec-title">My Saved Foods</div></div></div>
+    <div id="saved-list"></div>
+    <div id="saved-empty" class="empty"><div class="empty-ico">💾</div><div style="font-size:14px;font-weight:600;">No saved foods yet</div><div style="font-size:12px;margin-top:4px;">Add food, then tap 💾 to save</div></div>
+  </div>
+
+  <!-- ═══ WEIGHT ═══ -->
+  <div class="pg" id="pg-weight">
+    <div class="wt-banner">
+      <div class="wt-top">
+        <div><div class="wt-title">Weight Goal</div><div class="wt-sub">81 kg → 71 kg · Lose 10 kg</div></div>
+        <div style="text-align:right;"><div class="wt-big" id="wt-rem">10.0</div><div class="wt-big-lbl">kg to go</div></div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="wt-prog" style="width:0%"></div></div>
+      <div class="prog-labs"><span>81 kg</span><span id="wt-pct">0% done</span><span>71 kg</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:12px;">Log Weight</div>
+      <div class="grid2" style="margin-bottom:10px;">
+        <div><div class="f-label" style="color:var(--muted)">Date</div><input class="f-inp f-inp-plain" id="wd" type="date"></div>
+        <div><div class="f-label" style="color:var(--muted)">Weight (kg)</div><input class="f-num" id="wkg" type="number" inputmode="decimal" step="0.1" placeholder="80.5"></div>
+      </div>
+      <input class="f-inp f-inp-plain" id="wnote" type="text" placeholder="Notes (optional)" style="margin-bottom:10px;">
+      <button class="btn btn-accent" onclick="addWeight()">Save Weight</button>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px;">Chart</div>
+      <div id="wt-empty" class="empty" style="padding:20px;"><div class="empty-ico">📉</div><div style="font-size:14px;">Log 2+ entries to see chart</div></div>
+      <div class="chart-box" id="wt-chart-box" style="display:none;"><canvas id="wt-canvas"></canvas></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px;">History</div>
+      <div id="wt-table-empty" class="empty" style="padding:16px;"><div style="font-size:14px;">No entries yet</div></div>
+      <div id="wt-list"></div>
+    </div>
+  </div>
+
+  <!-- ═══ HISTORY ═══ -->
+  <div class="pg" id="pg-history">
+    <div class="sec-head" style="margin-bottom:12px;"><div class="sec-title" style="font-size:18px;">Daily History 📅</div></div>
+    <div id="hist-empty" class="empty"><div class="empty-ico">📅</div><div style="font-size:14px;font-weight:600;">No history yet</div><div style="font-size:12px;margin-top:4px;">Save a day from the Today tab</div></div>
+    <div id="hist-list"></div>
+  </div>
+
+  <!-- ═══ STATS ═══ -->
+  <div class="pg" id="pg-stats">
+    <div class="sec-head" style="margin-bottom:12px;"><div class="sec-title" style="font-size:18px;">Stats & Plan 🏆</div></div>
+    <div class="stat-grid" id="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="s-days">0</div><div class="stat-lbl">Days Tracked</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-comply">0%</div><div class="stat-lbl">Compliance</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-avg-cal">—</div><div class="stat-lbl">Avg Calories</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-avg-pro">—</div><div class="stat-lbl">Avg Protein</div></div>
+      <div class="stat-box"><div class="stat-num" id="s-wt-now">—</div><div class="stat-lbl">Current Weight</div><div class="stat-sub" id="s-wt-diff" style="color:var(--fat)"></div></div>
+      <div class="stat-box"><div class="stat-num" id="s-lost">0kg</div><div class="stat-lbl">Total Lost</div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:14px;">Your Plan</div>
+      <div class="plan-row"><span class="plan-lbl">Profile</span><span class="plan-val" style="font-size:12px;">Female · 20y · 81kg · 173cm</span></div>
+      <div class="plan-row"><span class="plan-lbl">Activity</span><span class="plan-val" style="font-size:12px;">Martial arts + gym 6×/wk</span></div>
+      <div class="plan-row"><span class="plan-lbl">BMR</span><span class="plan-val">1,690 kcal</span></div>
+      <div class="plan-row"><span class="plan-lbl">TDEE</span><span class="plan-val">~2,915 kcal</span></div>
+      <div class="plan-row"><span class="plan-lbl">Target</span><span class="plan-val">1,800 kcal</span></div>
+      <div class="plan-row"><span class="plan-lbl">Deficit</span><span class="plan-val">~1,115 kcal/day</span></div>
+      <div class="plan-row"><span class="plan-lbl">Expected loss</span><span class="plan-val">~1 kg/week</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:12px;">Daily Targets</div>
+      <div class="macro-pill" style="background:#ef444412;border:1px solid #ef444430;border-radius:14px;padding:14px 16px;margin-bottom:8px;">
+        <span class="pill-lbl" style="color:#ef4444;">💪 Protein</span><span class="pill-val" style="color:#ef4444;">155<span class="pill-g">g</span></span>
+      </div>
+      <div class="macro-pill" style="background:#8b5cf612;border:1px solid #8b5cf630;border-radius:14px;padding:14px 16px;margin-bottom:8px;">
+        <span class="pill-lbl" style="color:#8b5cf6;">⚡ Carbs</span><span class="pill-val" style="color:#8b5cf6;">165<span class="pill-g">g</span></span>
+      </div>
+      <div class="macro-pill" style="background:#10b98112;border:1px solid #10b98130;border-radius:14px;padding:14px 16px;margin-bottom:8px;">
+        <span class="pill-lbl" style="color:#10b981;">🥑 Fat</span><span class="pill-val" style="color:#10b981;">55<span class="pill-g">g</span></span>
+      </div>
+      <div class="macro-pill" style="background:#06b6d412;border:1px solid #06b6d430;border-radius:14px;padding:14px 16px;">
+        <span class="pill-lbl" style="color:#06b6d4;">🌿 Fiber</span><span class="pill-val" style="color:#06b6d4;">25<span class="pill-g">g</span></span>
+      </div>
+    </div>
+    <div class="card" style="background:#06b6d408;border-color:#06b6d430;">
+      <div style="font-size:13px;color:#06b6d4;font-weight:700;margin-bottom:6px;">📱 Add to Home Screen</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;">Publish this file → open URL in Safari → Share button → "Add to Home Screen" → appears as an app icon!</div>
+    </div>
+  </div>
+
+</div><!-- /scr -->
+
+<nav class="bnav">
+  <button class="bnav-b on" id="nav-today" onclick="goPage('today')"><span class="ico">🔥</span>Today</button>
+  <button class="bnav-b" id="nav-library" onclick="goPage('library')"><span class="ico">📚</span>Library</button>
+  <button class="bnav-b" id="nav-weight" onclick="goPage('weight')"><span class="ico">⚖️</span>Weight</button>
+  <button class="bnav-b" id="nav-history" onclick="goPage('history')"><span class="ico">📅</span>History</button>
+  <button class="bnav-b" id="nav-stats" onclick="goPage('stats')"><span class="ico">🏆</span>Stats</button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+// ── CONSTANTS ──
+const WT=81, GOAL_WT=71;
+const T={cal:1800,pro:155,carb:165,fat:55,fib:25};
+
+// ── BUILT-IN FOOD LIBRARY (per 100g) ──
+const BUILTIN=[
+  {name:'Chicken Breast (cooked)',cal:165,pro:31,carb:0,fat:3.6,fib:0,per:'100g'},
+  {name:'Chicken Thigh (cooked)',cal:209,pro:26,carb:0,fat:11,fib:0,per:'100g'},
+  {name:'Ground Beef 93% lean',cal:152,pro:24,carb:0,fat:6,fib:0,per:'100g'},
+  {name:'Salmon',cal:208,pro:20,carb:0,fat:13,fib:0,per:'100g'},
+  {name:'Tuna (canned, water)',cal:116,pro:26,carb:0,fat:1,fib:0,per:'100g'},
+  {name:'Egg (whole, 1 large)',cal:78,pro:6,carb:0.6,fat:5,fib:0,per:'1 egg'},
+  {name:'Egg Whites (100g)',cal:52,pro:11,carb:0.7,fat:0.2,fib:0,per:'100g'},
+  {name:'Greek Yogurt (non-fat)',cal:59,pro:10,carb:3.6,fat:0.4,fib:0,per:'100g'},
+  {name:'Greek Yogurt (full-fat)',cal:97,pro:9,carb:4,fat:5,fib:0,per:'100g'},
+  {name:'Cottage Cheese (low-fat)',cal:72,pro:12,carb:2.7,fat:1,fib:0,per:'100g'},
+  {name:'Oats (raw)',cal:389,pro:17,carb:66,fat:7,fib:10.6,per:'100g'},
+  {name:'Oats (cooked, 100g)',cal:68,pro:2.4,carb:12,fat:1.4,fib:1.7,per:'100g'},
+  {name:'Brown Rice (cooked)',cal:111,pro:2.6,carb:23,fat:0.9,fib:1.8,per:'100g'},
+  {name:'White Rice (cooked)',cal:130,pro:2.7,carb:28,fat:0.3,fib:0.4,per:'100g'},
+  {name:'Sweet Potato (cooked)',cal:90,pro:2,carb:21,fat:0.1,fib:3.3,per:'100g'},
+  {name:'Banana (1 medium ~120g)',cal:107,pro:1.3,carb:27,fat:0.4,fib:3.1,per:'1 banana'},
+  {name:'Apple (1 medium ~182g)',cal:95,pro:0.5,carb:25,fat:0.3,fib:4.4,per:'1 apple'},
+  {name:'Broccoli',cal:34,pro:2.8,carb:7,fat:0.4,fib:2.6,per:'100g'},
+  {name:'Spinach',cal:23,pro:2.9,carb:3.6,fat:0.4,fib:2.2,per:'100g'},
+  {name:'Avocado (half ~100g)',cal:160,pro:2,carb:9,fat:15,fib:6.7,per:'½ avocado'},
+  {name:'Almonds',cal:579,pro:21,carb:22,fat:50,fib:12.5,per:'100g'},
+  {name:'Peanut Butter',cal:588,pro:25,carb:20,fat:50,fib:6,per:'100g'},
+  {name:'Whey Protein (1 scoop 30g)',cal:121,pro:24,carb:3,fat:2,fib:0,per:'1 scoop'},
+  {name:'Protein Bar (Quest-style)',cal:190,pro:20,carb:22,fat:7,fib:14,per:'1 bar'},
+  {name:'Olive Oil',cal:884,pro:0,carb:0,fat:100,fib:0,per:'100ml'},
+  {name:'Milk (semi-skimmed)',cal:46,pro:3.4,carb:4.7,fat:1.6,fib:0,per:'100ml'},
+  {name:'Pasta (cooked)',cal:131,pro:5,carb:25,fat:1.1,fib:1.8,per:'100g'},
+  {name:'Bread (whole wheat, 1 slice)',cal:81,pro:4,carb:15,fat:1.1,fib:1.9,per:'1 slice'},
+  {name:'Lentils (cooked)',cal:116,pro:9,carb:20,fat:0.4,fib:7.9,per:'100g'},
+  {name:'Raspberries',cal:52,pro:1.2,carb:12,fat:0.7,fib:6.5,per:'100g'},
+];
+
+// ── STORAGE ──
+function today(){return new Date().toISOString().slice(0,10);}
+function fmtD(d){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+function ld(k,fb){try{return JSON.parse(localStorage.getItem(k))||fb;}catch{return fb;}}
+function sv(k,v){localStorage.setItem(k,JSON.stringify(v));}
+
+const TD=today();
+document.getElementById('top-date').textContent=fmtD(TD);
+document.getElementById('wd').value=TD;
+
+let foods=ld('ff1_foods_'+TD,[]);
+let weights=ld('ff1_weights',[]);
+let history=ld('ff1_history',[]);
+let savedFoods=ld('ff1_saved',[]);
+let workouts=ld('ff1_workouts_'+TD,[]);
+
+// ── NAV ──
+function goPage(n){
+  ['today','library','weight','history','stats'].forEach(p=>{
+    document.getElementById('pg-'+p).classList.toggle('on',p===n);
+    document.getElementById('nav-'+p).classList.toggle('on',p===n);
+  });
+  document.getElementById('scr').scrollTop=0;
+  if(n==='weight'){renderWeights();drawWtChart();updateBanner();}
+  if(n==='history')renderHistory();
+  if(n==='stats')renderStats();
+  if(n==='library')renderLibrary();
+}
+
+// ── TOAST ──
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ── AUTOCOMPLETE ──
+function onFoodSearch(val){
+  const ac=document.getElementById('ac');
+  if(!val||val.length<1){ac.style.display='none';return;}
+  const q=val.toLowerCase();
+  const all=[...BUILTIN,...savedFoods];
+  const res=all.filter(f=>f.name.toLowerCase().includes(q)).slice(0,7);
+  if(!res.length){ac.style.display='none';return;}
+  ac.style.display='block';
+  ac.innerHTML=res.map((f,i)=>`
+    <div class="ac-item" onmousedown="selectFood(${JSON.stringify(f).split('"').join("'")})">
+      <div><div class="ac-name">${f.name}</div><div class="ac-macros">P:${f.pro} C:${f.carb} F:${f.fat} Fib:${f.fib||0} · ${f.cal} kcal</div></div>
+      <div style="font-size:11px;color:var(--muted);">${f.per||'100g'}</div>
+    </div>`).join('');
+}
+function closeAC(){document.getElementById('ac').style.display='none';}
+
+function selectFood(f){
+  document.getElementById('fn').value=f.name;
+  document.getElementById('fc').value=f.cal;
+  document.getElementById('fp').value=f.pro;
+  document.getElementById('fcarb').value=f.carb;
+  document.getElementById('ff').value=f.fat;
+  document.getElementById('ffib').value=f.fib||0;
+  document.getElementById('famount').value=100;
+  closeAC();
+}
+
+// ── ADD FOOD ──
+function addFood(){
+  const name=document.getElementById('fn').value.trim();
+  const meal=document.getElementById('fm').value;
+  const cal=parseFloat(document.getElementById('fc').value)||0;
+  const pro=parseFloat(document.getElementById('fp').value)||0;
+  const carb=parseFloat(document.getElementById('fcarb').value)||0;
+  const fat=parseFloat(document.getElementById('ff').value)||0;
+  const fib=parseFloat(document.getElementById('ffib').value)||0;
+  if(!name){toast('Enter a food name');return;}
+  foods.push({id:Date.now(),name,meal,cal,pro,carb,fat,fib});
+  sv('ff1_foods_'+TD,foods);
+  ['fn','fc','fp','fcarb','ff','ffib'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('famount').value=100;
+  renderToday();
+  toast('✓ Added '+name);
+}
+
+function saveToLibrary(){
+  const name=document.getElementById('fn').value.trim();
+  const cal=parseFloat(document.getElementById('fc').value)||0;
+  const pro=parseFloat(document.getElementById('fp').value)||0;
+  const carb=parseFloat(document.getElementById('fcarb').value)||0;
+  const fat=parseFloat(document.getElementById('ff').value)||0;
+  const fib=parseFloat(document.getElementById('ffib').value)||0;
+  if(!name){toast('Enter a food name first');return;}
+  if(savedFoods.find(f=>f.name.toLowerCase()===name.toLowerCase())){toast('Already saved!');return;}
+  savedFoods.push({name,cal,pro,carb,fat,fib,per:'100g',saved:true});
+  sv('ff1_saved',savedFoods);
+  toast('💾 Saved to library!');
+}
+
+function delFood(id){
+  foods=foods.filter(f=>f.id!==id);
+  sv('ff1_foods_'+TD,foods);
+  renderToday();
+}
+
+const MEAL_DOT={breakfast:'meal-dot-b',lunch:'meal-dot-l',dinner:'meal-dot-d',snack:'meal-dot-s'};
+const MEAL_CLR={breakfast:'#f59e0b',lunch:'#10b981',dinner:'#8b5cf6',snack:'#ef4444'};
+
+function renderToday(){
+  const tot=foods.reduce((a,f)=>({cal:a.cal+f.cal,pro:a.pro+f.pro,carb:a.carb+f.carb,fat:a.fat+f.fat,fib:a.fib+(f.fib||0)}),{cal:0,pro:0,carb:0,fat:0,fib:0});
+  const woCal=workouts.reduce((a,w)=>a+w.cal,0);
+
+  // Hero
+  document.getElementById('h-eaten').textContent=Math.round(tot.cal);
+  const rem=T.cal-Math.round(tot.cal);
+  document.getElementById('h-remain').textContent=(rem>=0?rem+' left':Math.abs(rem)+' over');
+  document.getElementById('h-remain').style.color=rem>=0?'var(--cal)':'var(--pro)';
+
+  // Deficit pill
+  const netDef=(T.cal-tot.cal)+woCal; // calories under target + burned
+  const dp=document.getElementById('deficit-pill');
+  dp.textContent=netDef>=0?`🎯 ${Math.round(netDef)} kcal deficit today`:`⚠️ ${Math.abs(Math.round(netDef))} kcal over target`;
+  dp.className='deficit-pill'+(netDef<0?' over':netDef>800?' crush':'');
+
+  // Macro cards
+  setMCard('pro',tot.pro,T.pro,'pro','g left','var(--pro)');
+  setMCard('carb',tot.carb,T.carb,'carb','g left','var(--carb)');
+  setMCard('fat',tot.fat,T.fat,'fat','g left','var(--fat)');
+  setMCard('fib',tot.fib,T.fib,'fib','g left','var(--fiber)');
+  // Workout card
+  document.getElementById('m-wo-cal').textContent=Math.round(woCal);
+  document.getElementById('mb-wo').style.width=Math.min((woCal/500)*100,100)+'%';
+
+  // List
+  const el=document.getElementById('food-empty');
+  const fl=document.getElementById('food-list');
+  const tb=document.getElementById('totals-bar');
+  if(!foods.length){el.style.display='';fl.innerHTML='';tb.style.display='none';}
+  else{
+    el.style.display='none';tb.style.display='grid';
+    fl.innerHTML=foods.map(f=>`
+      <div class="food-item">
+        <div class="food-dot ${MEAL_DOT[f.meal]||'meal-dot-s'}"></div>
+        <div class="food-info">
+          <div class="food-name">${f.name}</div>
+          <div class="food-meta">P:${f.pro}g · C:${f.carb}g · F:${f.fat}g · Fib:${f.fib||0}g</div>
+        </div>
+        <div class="food-kcal">${f.cal}</div>
+        <button class="food-del" onclick="delFood(${f.id})">✕</button>
+      </div>`).join('');
+  }
+  document.getElementById('t-cal').textContent=Math.round(tot.cal);
+  document.getElementById('t-pro').textContent=Math.round(tot.pro)+'g';
+  document.getElementById('t-carb').textContent=Math.round(tot.carb)+'g';
+  document.getElementById('t-fat').textContent=Math.round(tot.fat)+'g';
+  document.getElementById('t-fib').textContent=Math.round(tot.fib)+'g';
+}
+
+function setMCard(name,val,target,id,suffix,clr){
+  document.getElementById('m-'+id).textContent=Math.round(val);
+  const left=Math.max(target-Math.round(val),0);
+  document.getElementById('ml-'+id).textContent=left>0?left+suffix:'✓ done';
+  document.getElementById('ml-'+id).style.color=left===0?'#10b981':'';
+  document.getElementById('mb-'+id).style.width=Math.min((val/target)*100,100)+'%';
+}
+
+// ── WORKOUT ──
+function updateMET(){
+  const sel=document.getElementById('wo-type');
+  const custom=sel.value==='custom';
+  document.getElementById('wo-custom-wrap').style.display=custom?'block':'none';
+  calcWorkout();
+}
+function calcWorkout(){
+  const sel=document.getElementById('wo-type');
+  const met=sel.value==='custom'?parseFloat(document.getElementById('wo-custom-met').value)||5:parseFloat(sel.value);
+  const min=parseFloat(document.getElementById('wo-min').value)||0;
+  const cal=Math.round(met*WT*3.5/200*min);
+  document.getElementById('wo-est').textContent=cal?cal+' kcal':'— kcal';
+}
+calcWorkout();
+
+function logWorkout(){
+  const sel=document.getElementById('wo-type');
+  const isCustom=sel.value==='custom';
+  const met=isCustom?parseFloat(document.getElementById('wo-custom-met').value)||5:parseFloat(sel.value);
+  const min=parseFloat(document.getElementById('wo-min').value)||0;
+  const cal=Math.round(met*WT*3.5/200*min);
+  const name=isCustom?(document.getElementById('wo-custom-name').value||'Custom workout'):sel.options[sel.selectedIndex].text;
+  if(!min){toast('Enter duration');return;}
+  workouts.push({id:Date.now(),name,min,cal});
+  sv('ff1_workouts_'+TD,workouts);
+  renderWorkouts();
+  renderToday();
+  toast('🔥 Workout logged: '+cal+' kcal burned');
+}
+
+const WO_ICONS=['🥊','🏋️','🏃','🤸','⚡','💪','🥋','🧘'];
+function renderWorkouts(){
+  const wl=document.getElementById('wo-list');
+  if(!workouts.length){wl.innerHTML='';return;}
+  wl.innerHTML=workouts.map((w,i)=>`
+    <div class="workout-item">
+      <div class="wo-ico">${WO_ICONS[i%WO_ICONS.length]}</div>
+      <div class="wo-info">
+        <div class="wo-name">${w.name}</div>
+        <div class="wo-meta">${w.min} minutes</div>
+      </div>
+      <div class="wo-cal">-${w.cal}</div>
+      <button class="wo-del" onclick="delWorkout(${w.id})">✕</button>
+    </div>`).join('');
+}
+function delWorkout(id){
+  workouts=workouts.filter(w=>w.id!==id);
+  sv('ff1_workouts_'+TD,workouts);
+  renderWorkouts();renderToday();
+}
+
+function saveDay(){
+  if(!foods.length){toast('Log some food first');return;}
+  const tot=foods.reduce((a,f)=>({cal:a.cal+f.cal,pro:a.pro+f.pro,carb:a.carb+f.carb,fat:a.fat+f.fat,fib:a.fib+(f.fib||0)}),{cal:0,pro:0,carb:0,fat:0,fib:0});
+  const entry={date:TD,...tot};
+  const idx=history.findIndex(h=>h.date===TD);
+  if(idx>=0)history[idx]=entry; else history.unshift(entry);
+  sv('ff1_history',history);
+  toast('✓ Day saved!');
+}
+
+// ── LIBRARY ──
+function renderLibrary(){
+  const bl=document.getElementById('builtin-list');
+  bl.innerHTML=BUILTIN.map(f=>`
+    <div class="lib-item" onclick="useLibraryFood(${JSON.stringify(f).split('"').join("'")})">
+      <div class="lib-name">${f.name}</div>
+      <div class="lib-macros">P:${f.pro} C:${f.carb} F:${f.fat}<br>${f.cal} kcal · ${f.per}</div>
+    </div>`).join('');
+  renderSavedFoods();
+}
+
+function renderSavedFoods(){
+  const sl=document.getElementById('saved-list');
+  const se=document.getElementById('saved-empty');
+  if(!savedFoods.length){sl.innerHTML='';se.style.display='';return;}
+  se.style.display='none';
+  sl.innerHTML=savedFoods.map((f,i)=>`
+    <div class="lib-item" onclick="useLibraryFood(${JSON.stringify(f).split('"').join("'")})">
+      <div class="lib-name">${f.name}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="lib-macros">P:${f.pro} C:${f.carb} F:${f.fat}<br>${f.cal} kcal</div>
+        <button class="lib-del" onclick="event.stopPropagation();delSaved(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function useLibraryFood(f){
+  selectFood(f);
+  goPage('today');
+  document.getElementById('scr').scrollTop=0;
+}
+
+function delSaved(i){
+  savedFoods.splice(i,1);
+  sv('ff1_saved',savedFoods);
+  renderSavedFoods();
+}
+
+// ── WEIGHT ──
+function addWeight(){
+  const date=document.getElementById('wd').value;
+  const kg=parseFloat(document.getElementById('wkg').value);
+  const note=document.getElementById('wnote').value.trim();
+  if(!date||!kg||kg<30){toast('Enter valid weight');return;}
+  const idx=weights.findIndex(w=>w.date===date);
+  if(idx>=0)weights[idx]={date,kg,note}; else weights.push({date,kg,note});
+  weights.sort((a,b)=>a.date.localeCompare(b.date));
+  sv('ff1_weights',weights);
+  document.getElementById('wkg').value='';
+  document.getElementById('wnote').value='';
+  renderWeights();drawWtChart();updateBanner();
+  toast('⚖️ Weight logged');
+}
+
+function delWeight(date){
+  weights=weights.filter(w=>w.date!==date);
+  sv('ff1_weights',weights);
+  renderWeights();drawWtChart();updateBanner();
+}
+
+function renderWeights(){
+  const wl=document.getElementById('wt-list');
+  const we=document.getElementById('wt-table-empty');
+  if(!weights.length){we.style.display='';wl.innerHTML='';return;}
+  we.style.display='none';
+  const rev=[...weights].reverse();
+  wl.innerHTML=rev.map((w,i)=>{
+    const prev=rev[i+1];
+    let chg='—',cls='';
+    if(prev){const d=w.kg-prev.kg;chg=(d>0?'+':'')+d.toFixed(1)+'kg';cls=d<0?'diff-good':d>0?'diff-warn':''}
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:14px;font-weight:700;">${fmtD(w.date)}</div>${w.note?`<div style="font-size:11px;color:var(--muted);">${w.note}</div>`:''}</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:15px;font-weight:900;">${w.kg}kg</div>
+        <div class="${cls}" style="font-size:12px;font-weight:700;min-width:50px;text-align:right;">${chg}</div>
+        <button class="food-del" onclick="delWeight('${w.date}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBanner(){
+  const last=weights[weights.length-1];
+  const cur=last?last.kg:WT;
+  const rem=Math.max(cur-GOAL_WT,0);
+  const pct=Math.min(((WT-cur)/(WT-GOAL_WT))*100,100);
+  document.getElementById('wt-rem').textContent=rem.toFixed(1);
+  document.getElementById('wt-prog').style.width=Math.max(pct,0)+'%';
+  document.getElementById('wt-pct').textContent=Math.round(pct)+'% done';
+}
+updateBanner();
+
+function drawWtChart(){
+  const box=document.getElementById('wt-chart-box');
+  const empty=document.getElementById('wt-empty');
+  const canvas=document.getElementById('wt-canvas');
+  if(weights.length<2){empty.style.display='';box.style.display='none';return;}
+  empty.style.display='none';box.style.display='block';
+  const W=box.offsetWidth-16;
+  canvas.width=W;canvas.height=180;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,180);
+  const data=weights.map(w=>w.kg);
+  const labels=weights.map(w=>w.date.slice(5));
+  const pad={t:16,r:10,b:28,l:38};
+  const cW=W-pad.l-pad.r,cH=180-pad.t-pad.b;
+  const minY=Math.min(...data,GOAL_WT)-0.5,maxY=Math.max(...data)+0.5,rng=maxY-minY;
+  ctx.strokeStyle='#ffffff08';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+(cH/4)*i;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cW,y);ctx.stroke();
+    ctx.fillStyle='#6b6880';ctx.font='600 10px Inter,sans-serif';ctx.textAlign='right';
+    ctx.fillText((maxY-(rng/4)*i).toFixed(1),pad.l-4,y+4);
+  }
+  if(GOAL_WT>=minY){
+    const gy=pad.t+((maxY-GOAL_WT)/rng)*cH;
+    ctx.strokeStyle='#10b98160';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(pad.l+cW,gy);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#10b981';ctx.font='bold 9px Inter';ctx.textAlign='left';
+    ctx.fillText('GOAL',pad.l+4,gy-4);
+  }
+  const pts=data.map((v,i)=>({x:pad.l+(i/(data.length-1||1))*cW,y:pad.t+((maxY-v)/rng)*cH}));
+  const gr=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+  gr.addColorStop(0,'rgba(124,58,237,0.4)');gr.addColorStop(1,'rgba(124,58,237,0.01)');
+  ctx.fillStyle=gr;
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x,pad.t+cH);ctx.lineTo(pts[0].x,pad.t+cH);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();
+  pts.forEach((p,i)=>{
+    ctx.fillStyle='#a78bfa';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0a0a0f';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();
+    if(i%Math.ceil(data.length/6)===0||i===data.length-1){
+      ctx.fillStyle='#6b6880';ctx.font='9px Inter';ctx.textAlign='center';
+      ctx.fillText(labels[i],p.x,pad.t+cH+16);
+    }
+  });
+}
+
+// ── HISTORY ──
+function renderHistory(){
+  const hl=document.getElementById('hist-list');
+  const he=document.getElementById('hist-empty');
+  if(!history.length){he.style.display='';hl.innerHTML='';return;}
+  he.style.display='none';
+  hl.innerHTML=history.map(h=>{
+    const diff=h.cal-T.cal;
+    const ds=(diff>0?'+':'')+Math.round(diff);
+    const dc=Math.abs(diff)<150?'diff-good':Math.abs(diff)<300?'diff-ok':'diff-warn';
+    const ps=Math.min(h.pro/T.pro,1);
+    const cs=1-Math.min(Math.abs(diff)/T.cal,0.5)*2;
+    const sc=Math.round((ps*0.5+cs*0.5)*10);
+    const scoreColor=sc>=8?'#10b981':sc>=6?'#f59e0b':'#ef4444';
+    return `<div class="hist-item">
+      <div class="hist-top">
+        <div><div class="hist-date">${fmtD(h.date)}</div><div class="${dc}" style="font-size:12px;margin-top:2px;">${ds} kcal vs target</div></div>
+        <div style="text-align:right;"><div class="hist-score" style="color:${scoreColor}">${sc}/10</div><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--muted);">score</div></div>
+      </div>
+      <div class="hist-macros">
+        <div class="hist-m"><div class="hist-mv" style="color:var(--cal)">${Math.round(h.cal)}</div><div class="hist-ml">kcal</div></div>
+        <div class="hist-m"><div class="hist-mv" style="color:var(--pro)">${Math.round(h.pro)}g</div><div class="hist-ml">prot</div></div>
+        <div class="hist-m"><div class="hist-mv" style="color:var(--carb)">${Math.round(h.carb)}g</div><div class="hist-ml">carb</div></div>
+        <div class="hist-m"><div class="hist-mv" style="color:var(--fat)">${Math.round(h.fat)}g</div><div class="hist-ml">fat</div></div>
+        <div class="hist-m"><div class="hist-mv" style="color:var(--fiber)">${Math.round(h.fib||0)}g</div><div class="hist-ml">fiber</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── STATS ──
+function renderStats(){
+  const n=history.length;
+  document.getElementById('s-days').textContent=n;
+  if(n>0){
+    const aC=Math.round(history.reduce((a,h)=>a+h.cal,0)/n);
+    const aP=Math.round(history.reduce((a,h)=>a+h.pro,0)/n);
+    const good=history.filter(h=>Math.abs(h.cal-T.cal)<200&&h.pro>=T.pro*0.85).length;
+    document.getElementById('s-avg-cal').textContent=aC;
+    document.getElementById('s-avg-pro').textContent=aP+'g';
+    document.getElementById('s-comply').textContent=Math.round(good/n*100)+'%';
+  }
+  const last=weights[weights.length-1];
+  if(last){
+    document.getElementById('s-wt-now').textContent=last.kg+'kg';
+    const d=last.kg-WT;
+    const el=document.getElementById('s-wt-diff');
+    el.textContent=(d>0?'+':'')+d.toFixed(1)+'kg';
+    el.style.color=d<0?'var(--fat)':'var(--pro)';
+    document.getElementById('s-lost').textContent=Math.max(0,WT-last.kg).toFixed(1)+'kg';
+  }
+}
+
+// ── INIT ──
+renderToday();
+renderWorkouts();
+</script>
+</body>
+</html>
